@@ -101,3 +101,80 @@
 2025-08-10 00:35:05,087 - lakshmi_abha_emr - INFO - Fetching appointments for patient: P0003
 2025-08-10 00:35:05,089 - lakshmi_abha_emr - INFO - Returning 2 consultations for patient P0003
 2025-08-10 00:35:05,090 - lakshmi_abha_emr - INFO - Returning 1 appointments for patient P0003
+2025-08-10 00:38:34,919 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:38:34,933 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:38:34,935 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:38:34,938 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:38:36,914 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:38:36,919 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:39:18,961 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:39:18,966 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:39:29,316 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:39:29,354 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:40:48,089 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:40:48,096 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:40:48,098 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:40:48,104 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:41:37,853 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:41:37,858 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:41:37,861 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:41:37,865 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:46:46,959 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:46:46,966 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:46:46,971 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:46:46,974 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:53:04,887 - lakshmi_abha_emr - INFO - ================================================================================
+2025-08-10 00:53:04,887 - lakshmi_abha_emr - INFO - Application started at 2025-08-10 00:53:04.887550
+2025-08-10 00:53:04,887 - lakshmi_abha_emr - INFO - ================================================================================
+2025-08-10 00:53:24,088 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 00:53:24,093 - lakshmi_abha_emr - INFO - Returning 7 inventory items
+2025-08-10 00:53:24,095 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 00:53:24,137 - lakshmi_abha_emr - INFO - Returning 7 inventory items
+2025-08-10 00:53:29,227 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=medicine
+2025-08-10 00:53:29,231 - lakshmi_abha_emr - INFO - Returning 3 inventory items
+2025-08-10 00:53:50,591 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=medicine
+2025-08-10 00:53:50,596 - lakshmi_abha_emr - INFO - Returning 1 inventory items
+2025-08-10 00:53:52,683 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 00:53:52,686 - lakshmi_abha_emr - INFO - Returning 2 inventory items
+2025-08-10 00:54:05,375 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 00:54:05,382 - lakshmi_abha_emr - INFO - Returning 1 inventory items
+2025-08-10 00:54:25,991 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:54:26,007 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:54:26,009 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:54:26,012 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:54:29,389 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 00:54:29,395 - lakshmi_abha_emr - INFO - Returning 7 inventory items
+2025-08-10 00:54:29,397 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 00:54:29,400 - lakshmi_abha_emr - INFO - Returning 7 inventory items
+2025-08-10 00:54:52,501 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:54:52,504 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:54:52,508 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 00:54:52,510 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 00:54:53,353 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 00:54:53,357 - lakshmi_abha_emr - INFO - Returning 7 inventory items
+2025-08-10 00:54:53,360 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 00:54:53,364 - lakshmi_abha_emr - INFO - Returning 7 inventory items
+2025-08-10 01:01:06,249 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 01:01:06,254 - lakshmi_abha_emr - INFO - Returning 7 inventory items
+2025-08-10 01:01:06,256 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 01:01:06,258 - lakshmi_abha_emr - INFO - Returning 7 inventory items
+2025-08-10 01:01:09,035 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 01:01:09,047 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 01:01:09,049 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 01:01:09,052 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 01:01:12,909 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 01:01:12,913 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 01:01:12,916 - lakshmi_abha_emr - INFO - Fetching appointments: page=1, limit=20, status=None
+2025-08-10 01:01:12,919 - lakshmi_abha_emr - INFO - Returning 1 appointments
+2025-08-10 01:01:13,882 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 01:01:13,887 - lakshmi_abha_emr - INFO - Returning 7 inventory items
+2025-08-10 01:01:13,890 - lakshmi_abha_emr - INFO - Fetching inventory items: page=1, limit=20, category=None
+2025-08-10 01:01:13,894 - lakshmi_abha_emr - INFO - Returning 7 inventory items
+2025-08-10 01:01:27,936 - lakshmi_abha_emr - INFO - Fetching consultations for patient: P0003
+2025-08-10 01:01:27,944 - lakshmi_abha_emr - INFO - Fetching appointments for patient: P0003
+2025-08-10 01:01:27,951 - lakshmi_abha_emr - INFO - Returning 2 consultations for patient P0003
+2025-08-10 01:01:27,953 - lakshmi_abha_emr - INFO - Fetching consultations for patient: P0003
+2025-08-10 01:01:27,953 - lakshmi_abha_emr - INFO - Returning 1 appointments for patient P0003
+2025-08-10 01:01:27,954 - lakshmi_abha_emr - INFO - Fetching appointments for patient: P0003
+2025-08-10 01:01:27,956 - lakshmi_abha_emr - INFO - Returning 2 consultations for patient P0003
+2025-08-10 01:01:27,956 - lakshmi_abha_emr - INFO - Returning 1 appointments for patient P0003

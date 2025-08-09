@@ -112,4 +112,63 @@ class AppointmentUpdate(BaseModel):
     duration_minutes: Optional[int] = None
     appointment_type: Optional[str] = None
     status: Optional[str] = None
+    notes: Optional[str] = None
+
+class InventoryItem(BaseModel):
+    id: Optional[str] = Field(default=None, alias="_id")
+    item_id: str
+    name: str
+    category: str  # medicine, frame, lens, equipment, etc.
+    brand: Optional[str] = None
+    description: Optional[str] = None
+    quantity: int = 0
+    unit: str = "pieces"  # pieces, bottles, boxes, pairs, etc.
+    price: float = 0.0
+    cost_price: Optional[float] = None
+    supplier: Optional[str] = None
+    batch_number: Optional[str] = None
+    expiry_date: Optional[datetime] = None
+    minimum_stock: int = 10
+    location: Optional[str] = None  # shelf, cabinet, etc.
+    status: str = "active"  # active, inactive, expired, discontinued
+    notes: Optional[str] = None
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+    class Config:
+        allow_population_by_field_name = True
+        arbitrary_types_allowed = True
+        json_encoders = {ObjectId: str}
+
+class InventoryItemCreate(BaseModel):
+    name: str
+    category: str
+    brand: Optional[str] = None
+    description: Optional[str] = None
+    quantity: int = 0
+    unit: Optional[str] = "pieces"
+    price: Optional[float] = 0.0
+    cost_price: Optional[float] = None
+    supplier: Optional[str] = None
+    batch_number: Optional[str] = None
+    expiry_date: Optional[datetime] = None
+    minimum_stock: Optional[int] = 10
+    location: Optional[str] = None
+    notes: Optional[str] = None
+
+class InventoryItemUpdate(BaseModel):
+    name: Optional[str] = None
+    category: Optional[str] = None
+    brand: Optional[str] = None
+    description: Optional[str] = None
+    quantity: Optional[int] = None
+    unit: Optional[str] = None
+    price: Optional[float] = None
+    cost_price: Optional[float] = None
+    supplier: Optional[str] = None
+    batch_number: Optional[str] = None
+    expiry_date: Optional[datetime] = None
+    minimum_stock: Optional[int] = None
+    location: Optional[str] = None
+    status: Optional[str] = None
     notes: Optional[str] = None 

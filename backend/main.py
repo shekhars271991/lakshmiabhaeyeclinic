@@ -14,7 +14,7 @@ import uuid
 import json
 
 from database import connect_to_mongo, close_mongo_connection, get_database
-from models import Patient, PatientCreate, PatientUpdate, Consultation, ConsultationCreate, AdminLogin, Prescription, Appointment, AppointmentCreate, AppointmentUpdate
+from models import Patient, PatientCreate, PatientUpdate, Consultation, ConsultationCreate, AdminLogin, Prescription, Appointment, AppointmentCreate, AppointmentUpdate, InventoryItem, InventoryItemCreate, InventoryItemUpdate
 from auth import authenticate_admin, create_access_token, verify_token
 from config import settings
 from logging_config import setup_logging
@@ -48,184 +48,303 @@ app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 security = HTTPBearer()
 
 async def create_sample_data():
-    """Create sample patients if database is empty"""
+    """Create sample patients and inventory if database is empty"""
     db = get_database()
     
-    # Check if we already have patients
+    # Check if we already have patients and inventory
     patient_count = await db.patients.count_documents({})
-    if patient_count > 0:
-        print(f"Database already has {patient_count} patients. Skipping sample data creation.")
-        return
-    
-    print("Creating sample patients...")
-    
-    sample_patients = [
-        {
-            "patient_id": "P0001",
-            "name": "John Doe",
-            "phone_number": "+1-555-0101",
-            "address": "123 Main Street, Downtown, City 12345",
-            "registration_date": datetime(2024, 1, 15),
-            "created_at": datetime.utcnow()
-        },
-        {
-            "patient_id": "P0002",
-            "name": "Jane Smith",
-            "phone_number": "+1-555-0102",
-            "address": "456 Oak Avenue, Uptown, City 12345",
-            "registration_date": datetime(2024, 2, 10),
-            "created_at": datetime.utcnow()
-        },
-        {
-            "patient_id": "P0003",
-            "name": "Robert Johnson",
-            "phone_number": "+1-555-0103", 
-            "address": "789 Pine Road, Suburb, City 12345",
-            "registration_date": datetime(2024, 2, 20),
-            "created_at": datetime.utcnow()
-        },
-        {
-            "patient_id": "P0004",
-            "name": "Emily Davis",
-            "phone_number": "+1-555-0104",
-            "address": "321 Elm Street, Riverside, City 12345",
-            "registration_date": datetime(2024, 3, 5),
-            "created_at": datetime.utcnow()
-        },
-        {
-            "patient_id": "P0005",
-            "name": "Michael Wilson",
-            "phone_number": "+1-555-0105",
-            "address": "654 Maple Drive, Hillside, City 12345",
-            "registration_date": datetime(2024, 3, 12),
-            "created_at": datetime.utcnow()
-        }
-    ]
+    inventory_count = await db.inventory.count_documents({})
     
     try:
-        result = await db.patients.insert_many(sample_patients)
-        print(f"✅ Created {len(result.inserted_ids)} sample patients")
-        
-        # Create a sample consultation for the first patient
-        sample_consultation = {
-            "patient_id": "P0001",
-            "consultation_date": datetime(2024, 3, 15),
-            "notes": "Routine eye examination. Visual acuity test performed. Slight myopia detected. Recommended regular follow-ups.",
-            "prescriptions": [
+        # Create patients if none exist
+        if patient_count == 0:
+            print("Creating sample patients...")
+            sample_patients = [
                 {
-                    "filename": "prescription_p0001_20240315.pdf",
-                    "original_filename": "Eye_Prescription_John_Doe.pdf",
-                    "notes": "Corrective lenses prescription for myopia",
-                    "uploaded_at": datetime.utcnow()
+                    "patient_id": "P0001",
+                    "name": "John Doe",
+                    "phone_number": "+1-555-0101",
+                    "address": "123 Main Street, Downtown, City 12345",
+                    "registration_date": datetime(2024, 1, 15),
+                    "created_at": datetime.utcnow()
+                },
+                {
+                    "patient_id": "P0002",
+                    "name": "Jane Smith",
+                    "phone_number": "+1-555-0102",
+                    "address": "456 Oak Avenue, Uptown, City 12345",
+                    "registration_date": datetime(2024, 2, 10),
+                    "created_at": datetime.utcnow()
+                },
+                {
+                    "patient_id": "P0003",
+                    "name": "Robert Johnson",
+                    "phone_number": "+1-555-0103",
+                    "address": "789 Pine Road, Midtown, City 12345",
+                    "registration_date": datetime(2024, 3, 5),
+                    "created_at": datetime.utcnow()
+                },
+                {
+                    "patient_id": "P0004",
+                    "name": "Emily Davis",
+                    "phone_number": "+1-555-0104",
+                    "address": "321 Elm Street, Eastside, City 12345",
+                    "registration_date": datetime(2024, 3, 12),
+                    "created_at": datetime.utcnow()
                 }
-            ],
-            "created_at": datetime.utcnow()
-        }
-        
-        await db.consultations.insert_one(sample_consultation)
-        print("✅ Created sample consultation with prescription")
-        
-        # Create sample appointments
-        sample_appointments = [
-            {
-                "appointment_id": "A0001",
+            ]
+            
+            result = await db.patients.insert_many(sample_patients)
+            print(f"✅ Created {len(result.inserted_ids)} sample patients")
+            
+            # Create a sample consultation for the first patient
+            sample_consultation = {
                 "patient_id": "P0001",
-                "patient_name": "John Doe",
-                "appointment_date": datetime(2024, 12, 28),
-                "appointment_time": "14:30",
-                "duration_minutes": 30,
-                "appointment_type": "follow-up",
-                "status": "scheduled",
-                "notes": "Follow-up for myopia assessment",
-                "created_at": datetime.utcnow(),
-                "updated_at": datetime.utcnow()
-            },
-            {
-                "appointment_id": "A0002",
-                "patient_id": "P0002",
-                "patient_name": "Jane Smith",
-                "appointment_date": datetime(2024, 12, 29),
-                "appointment_time": "10:00",
-                "duration_minutes": 45,
-                "appointment_type": "consultation",
-                "status": "confirmed",
-                "notes": "Initial eye examination",
-                "created_at": datetime.utcnow(),
-                "updated_at": datetime.utcnow()
-            },
-            {
-                "appointment_id": "A0003",
-                "patient_id": "P0003",
-                "patient_name": "Robert Johnson",
-                "appointment_date": datetime(2024, 12, 30),
-                "appointment_time": "16:00",
-                "duration_minutes": 60,
-                "appointment_type": "screening",
-                "status": "scheduled",
-                "notes": "Comprehensive eye screening",
-                "created_at": datetime.utcnow(),
-                "updated_at": datetime.utcnow()
-            },
-            {
-                "appointment_id": "A0004",
-                "patient_id": "P0004",
-                "patient_name": "Emily Davis",
-                "appointment_date": datetime(2024, 12, 31),
-                "appointment_time": "11:30",
-                "duration_minutes": 30,
-                "appointment_type": "follow-up",
-                "status": "scheduled",
-                "notes": "Post-treatment follow-up",
-                "created_at": datetime.utcnow(),
-                "updated_at": datetime.utcnow()
-            },
-            {
-                "appointment_id": "A0005",
-                "patient_id": "P0001",
-                "patient_name": "John Doe",
-                "appointment_date": datetime(2025, 1, 3),
-                "appointment_time": "09:00",
-                "duration_minutes": 30,
-                "appointment_type": "consultation",
-                "status": "scheduled",
-                "notes": "Regular check-up",
-                "created_at": datetime.utcnow(),
-                "updated_at": datetime.utcnow()
-            },
-            {
-                "appointment_id": "A0006",
-                "patient_id": None,
-                "patient_name": "Sarah Connor",
-                "patient_phone": "+1-555-9999",
-                "is_temporary_patient": True,
-                "appointment_date": datetime(2025, 1, 5),
-                "appointment_time": "15:00",
-                "duration_minutes": 45,
-                "appointment_type": "consultation",
-                "status": "scheduled",
-                "notes": "First-time visitor, needs comprehensive eye exam",
-                "created_at": datetime.utcnow(),
-                "updated_at": datetime.utcnow()
-            },
-            {
-                "appointment_id": "A0007",
-                "patient_id": None,
-                "patient_name": "Mark Williams",
-                "patient_phone": "+1-555-8888",
-                "is_temporary_patient": True,
-                "appointment_date": datetime(2025, 1, 7),
-                "appointment_time": "10:30",
-                "duration_minutes": 30,
-                "appointment_type": "screening",
-                "status": "confirmed",
-                "notes": "Walk-in patient for emergency screening",
-                "created_at": datetime.utcnow(),
-                "updated_at": datetime.utcnow()
+                "consultation_date": datetime(2024, 3, 15),
+                "notes": "Routine eye examination. Visual acuity test performed. Slight myopia detected. Recommended regular follow-ups.",
+                "prescriptions": [
+                    {
+                        "filename": "prescription_p0001_20240315.pdf",
+                        "original_filename": "Eye_Prescription_John_Doe.pdf",
+                        "notes": "Corrective lenses prescription for myopia",
+                        "uploaded_at": datetime.utcnow()
+                    }
+                ],
+                "created_at": datetime.utcnow()
             }
-        ]
+            
+            await db.consultations.insert_one(sample_consultation)
+            print("✅ Created sample consultation")
+
+            # Create sample appointments
+            sample_appointments = [
+                {
+                    "appointment_id": "APT0001",
+                    "patient_id": "P0001",
+                    "patient_name": "John Doe",
+                    "appointment_date": datetime(2024, 3, 20, 10, 0),
+                    "appointment_time": "10:00 AM",
+                    "duration_minutes": 45,
+                    "appointment_type": "Follow-up",
+                    "status": "scheduled",
+                    "notes": "Follow-up for myopia prescription",
+                    "is_temporary_patient": False,
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                },
+                {
+                    "appointment_id": "APT0002",
+                    "patient_id": "P0002",
+                    "patient_name": "Jane Smith",
+                    "appointment_date": datetime(2024, 3, 22, 14, 30),
+                    "appointment_time": "2:30 PM",
+                    "duration_minutes": 30,
+                    "appointment_type": "Consultation",
+                    "status": "scheduled",
+                    "notes": "Annual eye checkup",
+                    "is_temporary_patient": False,
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                },
+                {
+                    "appointment_id": "APT0003",
+                    "patient_name": "Alex Wilson",
+                    "patient_phone": "+1-555-0201",
+                    "appointment_date": datetime(2024, 3, 25, 11, 0),
+                    "appointment_time": "11:00 AM",
+                    "duration_minutes": 30,
+                    "appointment_type": "Consultation",
+                    "status": "scheduled",
+                    "notes": "New patient consultation",
+                    "is_temporary_patient": True,
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                },
+                {
+                    "appointment_id": "APT0004",
+                    "patient_name": "Sarah Brown",
+                    "patient_phone": "+1-555-0202",
+                    "appointment_date": datetime(2024, 3, 27, 16, 0),
+                    "appointment_time": "4:00 PM",
+                    "duration_minutes": 45,
+                    "appointment_type": "Emergency",
+                    "status": "scheduled",
+                    "notes": "Eye irritation complaint",
+                    "is_temporary_patient": True,
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                },
+                {
+                    "appointment_id": "APT0005",
+                    "patient_id": "P0003",
+                    "patient_name": "Robert Johnson",
+                    "appointment_date": datetime(2024, 3, 28, 9, 30),
+                    "appointment_time": "9:30 AM",
+                    "duration_minutes": 60,
+                    "appointment_type": "Surgery Consultation",
+                    "status": "scheduled",
+                    "notes": "Cataract surgery consultation",
+                    "is_temporary_patient": False,
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                }
+            ]
+            
+            await db.appointments.insert_many(sample_appointments)
+            print("✅ Created sample appointments")
+        else:
+            print(f"Database already has {patient_count} patients. Skipping patient creation.")
         
-        await db.appointments.insert_many(sample_appointments)
-        print("✅ Created sample appointments")
+        # Create inventory if none exist  
+        if inventory_count == 0:
+            print("Creating sample inventory...")
+            sample_inventory = [
+                {
+                    "item_id": "INV0001",
+                    "name": "Tropicamide Eye Drops",
+                    "category": "medicine",
+                    "brand": "Alcon",
+                    "description": "Mydriatic eye drops for pupil dilation",
+                    "quantity": 25,
+                    "unit": "bottles",
+                    "price": 120.0,
+                    "cost_price": 85.0,
+                    "supplier": "Medical Supplies Co.",
+                    "batch_number": "TRP2024001",
+                    "expiry_date": datetime(2025, 6, 15),
+                    "minimum_stock": 10,
+                    "location": "Medicine Cabinet A",
+                    "status": "active",
+                    "notes": "Keep refrigerated",
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                },
+                {
+                    "item_id": "INV0002",
+                    "name": "Ray-Ban Aviator Frames",
+                    "category": "frame",
+                    "brand": "Ray-Ban",
+                    "description": "Classic aviator style metal frames",
+                    "quantity": 15,
+                    "unit": "pieces",
+                    "price": 8500.0,
+                    "cost_price": 6000.0,
+                    "supplier": "Luxottica India",
+                    "batch_number": "RB3025-2024",
+                    "expiry_date": None,
+                    "minimum_stock": 5,
+                    "location": "Frame Display Rack 1",
+                    "status": "active",
+                    "notes": "Popular model, reorder frequently",
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                },
+                {
+                    "item_id": "INV0003",
+                    "name": "Anti-reflective Coating Lens",
+                    "category": "lens",
+                    "brand": "Zeiss",
+                    "description": "Premium anti-reflective coating for lenses",
+                    "quantity": 50,
+                    "unit": "pairs",
+                    "price": 2500.0,
+                    "cost_price": 1800.0,
+                    "supplier": "Zeiss India",
+                    "batch_number": "AR2024Q1",
+                    "expiry_date": None,
+                    "minimum_stock": 20,
+                    "location": "Lens Storage Room",
+                    "status": "active",
+                    "notes": "High demand coating",
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                },
+                {
+                    "item_id": "INV0004",
+                    "name": "Ciprofloxacin Eye Drops",
+                    "category": "medicine",
+                    "brand": "Cipla",
+                    "description": "Antibiotic eye drops for infection treatment",
+                    "quantity": 8,
+                    "unit": "bottles",
+                    "price": 95.0,
+                    "cost_price": 70.0,
+                    "supplier": "Cipla Ltd",
+                    "batch_number": "CIP2024B02",
+                    "expiry_date": datetime(2025, 3, 20),
+                    "minimum_stock": 12,
+                    "location": "Medicine Cabinet B",
+                    "status": "active",
+                    "notes": "Low stock - reorder soon",
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                },
+                {
+                    "item_id": "INV0005",
+                    "name": "Titanium Reading Frames",
+                    "category": "frame",
+                    "brand": "Titan",
+                    "description": "Lightweight titanium frames for reading glasses",
+                    "quantity": 30,
+                    "unit": "pieces",
+                    "price": 4500.0,
+                    "cost_price": 3200.0,
+                    "supplier": "Titan Eyeplus",
+                    "batch_number": "TIT2024R01",
+                    "expiry_date": None,
+                    "minimum_stock": 10,
+                    "location": "Frame Display Rack 2",
+                    "status": "active",
+                    "notes": "Bestseller model",
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                },
+                {
+                    "item_id": "INV0006",
+                    "name": "Digital Eye Strain Relief Drops",
+                    "category": "medicine",
+                    "brand": "Refresh",
+                    "description": "Lubricating drops for digital eye strain",
+                    "quantity": 45,
+                    "unit": "bottles",
+                    "price": 180.0,
+                    "cost_price": 125.0,
+                    "supplier": "Allergan India",
+                    "batch_number": "REF2024D01",
+                    "expiry_date": datetime(2025, 8, 10),
+                    "minimum_stock": 20,
+                    "location": "Medicine Cabinet A",
+                    "status": "active",
+                    "notes": "High demand due to increased screen time",
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                },
+                {
+                    "item_id": "INV0007",
+                    "name": "Auto Refractor Machine",
+                    "category": "equipment",
+                    "brand": "Topcon",
+                    "description": "Automated refraction measurement device",
+                    "quantity": 1,
+                    "unit": "pieces",
+                    "price": 850000.0,
+                    "cost_price": 750000.0,
+                    "supplier": "Topcon Medical Systems",
+                    "batch_number": "TOP2024AR001",
+                    "expiry_date": None,
+                    "minimum_stock": 1,
+                    "location": "Equipment Room",
+                    "status": "active",
+                    "notes": "Annual maintenance due in December",
+                    "created_at": datetime.utcnow(),
+                    "updated_at": datetime.utcnow()
+                }
+            ]
+            
+            await db.inventory.insert_many(sample_inventory)
+            print("✅ Created sample inventory items")
+        else:
+            print(f"Database already has {inventory_count} inventory items. Skipping inventory creation.")
         
     except Exception as e:
         print(f"❌ Error creating sample data: {e}")
@@ -803,6 +922,184 @@ async def create_patient_from_appointment(
         logger.error(f"Error creating patient from appointment: {str(e)}")
         logger.error(f"Traceback: {traceback.format_exc()}")
         raise HTTPException(status_code=500, detail=f"Failed to create patient: {str(e)}")
+
+# Inventory endpoints
+@app.get("/api/inventory")
+async def get_inventory_items(
+    page: int = Query(1, ge=1),
+    limit: int = Query(50, ge=1, le=100),
+    category: Optional[str] = None,
+    search: Optional[str] = None,
+    status: Optional[str] = None,
+    low_stock: Optional[bool] = None,
+    _: dict = Depends(get_current_admin)
+):
+    try:
+        logger.info(f"Fetching inventory items: page={page}, limit={limit}, category={category}")
+        db = get_database()
+        
+        skip = (page - 1) * limit
+        filter_query = {}
+        
+        if category:
+            filter_query["category"] = category
+        
+        if status:
+            filter_query["status"] = status
+        
+        if search:
+            filter_query["$or"] = [
+                {"name": {"$regex": search, "$options": "i"}},
+                {"brand": {"$regex": search, "$options": "i"}},
+                {"item_id": {"$regex": search, "$options": "i"}},
+                {"supplier": {"$regex": search, "$options": "i"}}
+            ]
+        
+        if low_stock:
+            filter_query["$expr"] = {"$lte": ["$quantity", "$minimum_stock"]}
+        
+        cursor = db.inventory.find(filter_query).sort("name", 1).skip(skip).limit(limit)
+        items = await cursor.to_list(length=None)
+        
+        # Convert ObjectIds to strings
+        for item in items:
+            if "_id" in item:
+                item["_id"] = str(item["_id"])
+        
+        total = await db.inventory.count_documents(filter_query)
+        
+        logger.info(f"Returning {len(items)} inventory items")
+        return {
+            "items": items,
+            "total": total,
+            "page": page,
+            "pages": (total + limit - 1) // limit
+        }
+        
+    except Exception as e:
+        logger.error(f"Error fetching inventory items: {str(e)}")
+        logger.error(f"Traceback: {traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch inventory items: {str(e)}")
+
+@app.post("/api/inventory")
+async def create_inventory_item(item_data: InventoryItemCreate, _: dict = Depends(get_current_admin)):
+    try:
+        logger.info(f"Creating inventory item: {item_data}")
+        db = get_database()
+        
+        # Generate item ID
+        item_count = await db.inventory.count_documents({})
+        item_id = f"INV{item_count + 1:04d}"
+        
+        # Create inventory item
+        item = InventoryItem(
+            item_id=item_id,
+            name=item_data.name,
+            category=item_data.category,
+            brand=item_data.brand,
+            description=item_data.description,
+            quantity=item_data.quantity,
+            unit=item_data.unit or "pieces",
+            price=item_data.price or 0.0,
+            cost_price=item_data.cost_price,
+            supplier=item_data.supplier,
+            batch_number=item_data.batch_number,
+            expiry_date=item_data.expiry_date,
+            minimum_stock=item_data.minimum_stock or 10,
+            location=item_data.location,
+            notes=item_data.notes
+        )
+        
+        # Convert to dict for insertion
+        item_dict = item.model_dump(by_alias=True, exclude={"id"})
+        
+        # Insert into database
+        result = await db.inventory.insert_one(item_dict)
+        
+        # Fetch the created item
+        created_item = await db.inventory.find_one({"_id": result.inserted_id})
+        if "_id" in created_item:
+            created_item["_id"] = str(created_item["_id"])
+        
+        logger.info(f"Created inventory item: {item_id}")
+        return created_item
+        
+    except Exception as e:
+        logger.error(f"Error creating inventory item: {str(e)}")
+        logger.error(f"Traceback: {traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail=f"Failed to create inventory item: {str(e)}")
+
+@app.get("/api/inventory/{item_id}")
+async def get_inventory_item(item_id: str, _: dict = Depends(get_current_admin)):
+    try:
+        db = get_database()
+        item = await db.inventory.find_one({"item_id": item_id})
+        
+        if not item:
+            raise HTTPException(status_code=404, detail="Inventory item not found")
+        
+        if "_id" in item:
+            item["_id"] = str(item["_id"])
+        
+        return item
+        
+    except Exception as e:
+        logger.error(f"Error fetching inventory item: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to fetch inventory item: {str(e)}")
+
+@app.put("/api/inventory/{item_id}")
+async def update_inventory_item(
+    item_id: str,
+    item_data: InventoryItemUpdate,
+    _: dict = Depends(get_current_admin)
+):
+    try:
+        logger.info(f"Updating inventory item: {item_id}")
+        db = get_database()
+        
+        # Check if item exists
+        existing_item = await db.inventory.find_one({"item_id": item_id})
+        if not existing_item:
+            raise HTTPException(status_code=404, detail="Inventory item not found")
+        
+        # Update item
+        update_data = item_data.model_dump(exclude_unset=True)
+        if update_data:
+            update_data["updated_at"] = datetime.utcnow()
+            await db.inventory.update_one(
+                {"item_id": item_id},
+                {"$set": update_data}
+            )
+        
+        # Fetch updated item
+        updated_item = await db.inventory.find_one({"item_id": item_id})
+        if "_id" in updated_item:
+            updated_item["_id"] = str(updated_item["_id"])
+        
+        logger.info(f"Updated inventory item: {item_id}")
+        return updated_item
+        
+    except Exception as e:
+        logger.error(f"Error updating inventory item: {str(e)}")
+        logger.error(f"Traceback: {traceback.format_exc()}")
+        raise HTTPException(status_code=500, detail=f"Failed to update inventory item: {str(e)}")
+
+@app.delete("/api/inventory/{item_id}")
+async def delete_inventory_item(item_id: str, _: dict = Depends(get_current_admin)):
+    try:
+        logger.info(f"Deleting inventory item: {item_id}")
+        db = get_database()
+        
+        result = await db.inventory.delete_one({"item_id": item_id})
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Inventory item not found")
+        
+        logger.info(f"Deleted inventory item: {item_id}")
+        return {"message": "Inventory item deleted successfully"}
+        
+    except Exception as e:
+        logger.error(f"Error deleting inventory item: {str(e)}")
+        raise HTTPException(status_code=500, detail=f"Failed to delete inventory item: {str(e)}")
 
 @app.get("/")
 async def root():
